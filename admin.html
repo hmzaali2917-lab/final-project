@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .sidebar {
+      height: 100vh;
+      background-color: #343a40;
+      padding-top: 1rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 220px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .sidebar a {
+      color: white;
+      padding: 10px 15px;
+      display: block;
+      text-decoration: none;
+    }
+    .sidebar a:hover {
+      background-color: #495057;
+    }
+    .main-content {
+      margin-left: 220px;
+      padding: 20px;
+    }
+    .section-content {
+      display: none;
+    }
+    .section-content.active {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+      .main-content {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="text-white text-center mb-4">
+    <h4>Admin Panel</h4>
+  </div>
+  <a href="#" data-section="dashboard">Dashboard</a>
+  <a href="#" data-section="addStudent">Add Student</a>
+  <a href="#" data-section="removeStudent">Remove Student</a>
+  <a href="#" data-section="feeStructure">Fee Structure</a>
+  <a href="#" data-section="timeTable">Time Table</a>
+  <a href="#" data-section="noticeBoard">Notice Board</a>
+  <a href="#" data-section="addResult">Add Result</a>
+</div>
+
+<div class="main-content">
+  <div id="dashboard" class="section-content active">
+    <h2>Welcome Admin</h2>
+    <p>Manage your Smart School System</p>
+    <div class="row">
+      <div class="col-md-4 col-sm-6">
+        <div class="card text-bg-primary mb-3">
+          <div class="card-body">
+            <h5>Total Students</h5>
+            <p>1000+</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-6">
+        <div class="card text-bg-success mb-3">
+          <div class="card-body">
+            <h5>Teachers</h5>
+            <p>35</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-6">
+        <div class="card text-bg-warning mb-3">
+          <div class="card-body">
+            <h5>Classes</h5>
+            <p>Nursery to 10th</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="addStudent" class="section-content">
+    <h3>Add Student</h3>
+    <input type="text" id="studentName" class="form-control mb-2" placeholder="Student Name" />
+    <input type="text" id="fatherName" class="form-control mb-2" placeholder="Father Name" />
+    <input type="text" id="cnic" class="form-control mb-2" placeholder="CNIC No" />
+    <input type="text" id="dob" class="form-control mb-2" placeholder="Date of birth"/>
+    <input type="text" id="address" class="form-control mb-2" placeholder="Address"/>
+    <input type="text" id="studentClass" class="form-control mb-2" placeholder="Class"/>
+    <input type="text" id="rollNo" class="form-control mb-2" placeholder="Roll No"/>
+    <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+
+    <h5 class="mt-4">Student List</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered" id="studentList">
+        <thead><tr><th>Name</th><th>Father</th><th>Roll No</th><th>Class</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="removeStudent" class="section-content">
+    <h3>Remove Student</h3>
+    <input type="text" id="removeRollNo" class="form-control mb-2" placeholder="Enter Roll No to Remove" />
+    <button class="btn btn-danger" onclick="removeStudent()">Remove Student</button>
+  </div>
+
+  <div id="feeStructure" class="section-content">
+    <h3>Update Fee Structure</h3>
+    <textarea class="form-control mb-2" id="feeText" placeholder="Enter fee structure..."></textarea>
+    <button class="btn btn-primary" onclick="saveTable('feeText', 'feeDisplay')">Save</button>
+    <h5 class="mt-4">Current Fee Structure:</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered" id="feeDisplay"></table>
+    </div>
+  </div>
+
+  <div id="timeTable" class="section-content">
+    <h3>Update Time Table</h3>
+    <textarea class="form-control mb-2" id="timeText" placeholder="Enter time table..."></textarea>
+    <button class="btn btn-primary" onclick="saveTable('timeText', 'timeDisplay')">Save</button>
+    <h5 class="mt-4">Current Time Table:</h5>
+    <div class="table-responsive">
+      <table class="table table-striped" id="timeDisplay"></table>
+    </div>
+  </div>
+
+  <div id="noticeBoard" class="section-content">
+    <h3>Notice Board</h3>
+    <ul id="noticeList"></ul>
+    <input type="text" id="newNotice" class="form-control my-2" placeholder="Add new notice">
+    <button onclick="addNotice()" class="btn btn-secondary">Post Notice</button>
+  </div>
+
+  <div id="addResult" class="section-content">
+    <h3>Add Result</h3>
+    <input type="text" id="resultName" class="form-control mb-2" placeholder="Student Name">
+    <input type="text" id="resultFather" class="form-control mb-2" placeholder="Father Name">
+    <input type="text" id="resultClass" class="form-control mb-2" placeholder="Class">
+    <input type="text" id="resultRoll" class="form-control mb-2" placeholder="Roll No">
+    <input type="text" id="resultMarks" class="form-control mb-2" placeholder="Marks Obtained">
+    <input type="text" id="resultTotalMarks" class="form-control mb-2" placeholder="Total Marks">
+    <input type="text" id="resultGrade" class="form-control mb-2" placeholder="Grade">
+    <button class="btn btn-info" onclick="addResult()">Submit Result</button>
+
+    <h5 class="mt-4">Result List:</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered" id="resultTable">
+        <thead><tr><th>Name</th><th>Father</th><th>Class</th><th>Roll No</th><th>Marks</th><th>Grade</th><th>Total Marks</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+  const links = document.querySelectorAll('.sidebar a');
+  const sections = document.querySelectorAll('.section-content');
+
+  links.forEach(link => {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      const sectionId = this.getAttribute('data-section');
+      sections.forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(sectionId);
+      if (target) target.classList.add('active');
+    });
+  });
+
+  function saveTable(inputId, tableId) {
+    const rawText = document.getElementById(inputId).value.trim();
+    const rows = rawText.split('\n');
+    const table = document.getElementById(tableId);
+    table.innerHTML = '';
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      row.split(',').forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell.trim();
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    localStorage.setItem(tableId, rawText);
+  }
+
+  function addNotice() {
+    const noticeInput = document.getElementById("newNotice");
+    const newNoticeText = noticeInput.value.trim();
+
+    if (!newNoticeText) {
+      alert("Please enter a valid notice.");
+      return;
+    }
+
+    const notices = JSON.parse(localStorage.getItem("notices") || "[]");
+
+    const noticeObj = {
+      title: "New Notice",
+      description: newNoticeText,
+      date: new Date().toLocaleString()
+    };
+
+    notices.push(noticeObj);
+    localStorage.setItem("notices", JSON.stringify(notices));
+
+    const li = document.createElement("li");
+    li.textContent = `${noticeObj.title} - ${noticeObj.description}`;
+    document.getElementById("noticeList").appendChild(li);
+
+    noticeInput.value = "";
+    alert("Notice added successfully!");
+  }
+
+  function displayNotices() {
+    const noticeList = document.getElementById("noticeList");
+    const notices = JSON.parse(localStorage.getItem("notices") || "[]");
+    noticeList.innerHTML = '';
+
+    notices.forEach((notice, index) => {
+      const li = document.createElement("li");
+      li.classList.add("d-flex", "justify-content-between", "align-items-center", "mb-1");
+      li.innerHTML = `
+        <span><strong>${notice.title}</strong> - ${notice.description}</span>
+        <button class="btn btn-sm btn-danger ms-2" onclick="deleteNotice(${index})">Delete</button>
+      `;
+      noticeList.appendChild(li);
+    });
+  }
+
+  function loadStudents() {
+    const students = JSON.parse(localStorage.getItem("students") || "[]");
+    const tbody = document.querySelector("#studentList tbody");
+    tbody.innerHTML = '';
+    students.forEach(s => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${s.name}</td><td>${s.father}</td><td>${s.roll}</td><td>${s.class}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addStudent() {
+    const student = {
+      name: document.getElementById("studentName").value,
+      father: document.getElementById("fatherName").value,
+      cnic: document.getElementById("cnic").value,
+      dob: document.getElementById("dob").value,
+      address: document.getElementById("address").value,
+      class: document.getElementById("studentClass").value,
+      roll: document.getElementById("rollNo").value
+    };
+    let students = JSON.parse(localStorage.getItem("students") || "[]");
+    students.push(student);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadStudents();
+    alert("Student added successfully!");
+  }
+
+  function removeStudent() {
+    const roll = document.getElementById("removeRollNo").value.trim();
+    let students = JSON.parse(localStorage.getItem("students") || "[]");
+    students = students.filter(s => s.roll !== roll);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadStudents();
+    alert("Student removed (if existed).");
+  }
+
+  function addResult() {
+    const result = {
+      name: document.getElementById("resultName").value.trim(),
+      father: document.getElementById("resultFather").value.trim(),
+      class: document.getElementById("resultClass").value.trim(),
+      roll: document.getElementById("resultRoll").value.trim(),
+      obtainedmarks: document.getElementById("resultMarks").value.trim(),
+      totalmarks: document.getElementById("resultTotalMarks").value.trim(),
+      grade: document.getElementById("resultGrade").value.trim()
+    };
+    const results = JSON.parse(localStorage.getItem("results") || "[]");
+    results.push(result);
+    localStorage.setItem("results", JSON.stringify(results));
+    displayResults();
+    alert("Result added successfully!");
+    ["resultName", "resultFather", "resultClass", "resultRoll", "resultMarks", "resultTotalMarks", "resultGrade"].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function displayResults() {
+    const tbody = document.querySelector("#resultTable tbody");
+    const results = JSON.parse(localStorage.getItem("results") || "[]");
+    tbody.innerHTML = '';
+    results.forEach((r, index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r.name}</td>
+        <td>${r.father}</td>
+        <td>${r.class}</td>
+        <td>${r.roll}</td>
+        <td>${r.obtainedmarks}</td>
+        <td>${r.grade}</td>
+        <td>${r.totalmarks}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteResult(${index})">Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function deleteResult(index) {
+    const results = JSON.parse(localStorage.getItem("results") || "[]");
+    results.splice(index, 1);
+    localStorage.setItem("results", JSON.stringify(results));
+    displayResults();
+  }
+
+  window.onload = function () {
+    ['feeDisplay', 'courseDisplay', 'timeDisplay'].forEach(id => {
+      const content = localStorage.getItem(id);
+      if (content) saveTable(id.replace('Display', 'Text'), id);
+    });
+    loadStudents();
+    displayResults();
+    displayNotices();
+  };
+
+  function deleteNotice(index) {
+    const notices = JSON.parse(localStorage.getItem("notices") || "[]");
+    if (confirm("Are you sure you want to delete this notice?")) {
+      notices.splice(index, 1);
+      localStorage.setItem("notices", JSON.stringify(notices));
+      displayNotices();
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

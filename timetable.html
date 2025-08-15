@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Time Table</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: lightblue;
+      margin: 0;
+      padding: 0;
+    }
+    .header-section {
+      background: lightblue,
+        url('https://images.unsplash.com/photo-1596495577886-d920f1fb7238?auto=format&fit=crop&w=1950&q=80') no-repeat center center/cover;
+      color: black;
+      padding: 80px 20px;
+      text-align: center;
+    }
+    .header-section h1 {
+      font-size: 3rem;
+    }
+    .content-section {
+      padding: 40px 20px;
+    }
+    .table-section {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .table thead {
+      background-color: #0d6efd;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark "style="background-color:lightblue;">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-black" href="index.html">📘 Smart School</a>
+      <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navLinks">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navLinks">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a href="index.html" class="nav-link text-black">Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+<section class="header-section">
+  <h1>Smart School</h1>
+  <p class="lead">Classroom Time Table</p>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <div class="table-section">
+      <h3 class="mb-4 text-center text-black">Weekly Time Table</h3>
+      <table class="table table-bordered text-center" id="timeDisplay">
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  function loadTimeTable() {
+    const rawText = localStorage.getItem("timeDisplay");
+    const table = document.getElementById("timeDisplay");
+    if (!rawText) {
+      table.innerHTML = '<tr><td colspan="6">No time table available. Please check with school admin.</td></tr>';
+      return;
+    }
+    const rows = rawText.split('\n');
+    table.innerHTML = '';
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      row.split(',').forEach(cell => {
+        const td = document.createElement('td');
+        td.textContent = cell.trim();
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+  }
+
+  window.onload = loadTimeTable;
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

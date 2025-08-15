@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Result</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color:lightblue;
+    }
+    .container {
+      margin-top: 50px;
+    }
+    .result-box {
+      display: none;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark " style="background-color:lightblue;">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-black" href="index.html">📘 Smart School</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="navbarNav" class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link text-black" href="index.html">Home</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <h2 class="text-center">Check Student Result</h2>
+  <div class="row justify-content-center">
+    <div class="col-md-6 mt-4">
+      <input type="text" id="rollInput" class="form-control mb-2" placeholder="Enter Roll Number">
+      <input type="text" id="classInput" class="form-control mb-2" placeholder="Enter Class">
+      <button class="btn btn-primary w-100" onclick="checkResult()">Check Result</button>
+    </div>
+  </div>
+
+  <div class="result-box" id="resultSection">
+    <h4 class="mt-4">Result Details:</h4>
+    <table class="table table-bordered mt-3">
+      <tbody id="resultDetails"></tbody>
+    </table>
+  </div>
+
+  <div id="notFound" class="text-danger text-center mt-4 fw-bold" style="display:none;">
+    Result not found. Please check your roll number and class.
+  </div>
+</div>
+
+<script>
+  function checkResult() {
+    const roll = document.getElementById("rollInput").value.trim();
+    const studentClass = document.getElementById("classInput").value.trim();
+    const results = JSON.parse(localStorage.getItem("results") || "[]");
+
+    const student = results.find(r => r.roll === roll && r.class.toLowerCase() === studentClass.toLowerCase());
+
+    const section = document.getElementById("resultSection");
+    const details = document.getElementById("resultDetails");
+    const notFound = document.getElementById("notFound");
+
+    details.innerHTML = '';
+    section.style.display = "none";
+    notFound.style.display = "none";
+
+    if (student) {
+      details.innerHTML += `<tr><th>Name</th><td>${student.name}</td></tr>`;
+      details.innerHTML += `<tr><th>Father Name</th><td>${student.father}</td></tr>`;
+      details.innerHTML += `<tr><th>Class</th><td>${student.class}</td></tr>`;
+      details.innerHTML += `<tr><th>Roll No</th><td>${student.roll}</td></tr>`;
+      details.innerHTML += `<tr><th>Total Marks</th><td>${student.totalmarks}</td></tr>`;
+      details.innerHTML += `<tr><th>Obtained Marks</th><td>${student.obtainedmarks}</td></tr>`;
+      details.innerHTML += `<tr><th>Grade</th><td>${student.grade}</td></tr>`;
+
+      section.style.display = "block";
+    } else {
+      notFound.style.display = "block";
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
